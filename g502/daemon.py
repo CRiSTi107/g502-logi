@@ -20,11 +20,10 @@ from gi.repository import GLib
 from . import config as cfg
 from .engine import Engine
 from .hidpp import PRODUCT, VENDOR, Hidpp, HidppError
-from .onboard import KEYCODES, OUR_SLOT, OnboardError, Ratbag
+from .onboard import KEYCODES, Onboard
 from .text import Typist
 
 NAME = "io.github.G502Manager"
-FALLBACK_SLOT = 2                   # the user's own onboard setup, active when we are not running
 KWIN_PLUGIN = "g502-manager-tracker"
 LEARN_SECONDS = 3
 
@@ -177,11 +176,10 @@ class Service(dbus.service.Object):
             if not device:
                 raise HidppError("G502 not found. Is it plugged in, and has setup-root.sh been run?")
             device.grab()
-            Ratbag().prepare(self.engine.config["report_rate"])
             hidpp = Hidpp()
-            hidpp.set_slot(OUR_SLOT)
+            Onboard(hidpp).activate(self.engine.config["report_rate"])
             hidpp.control_lighting(True)
-        except (OSError, HidppError, OnboardError, dbus.DBusException) as error:
+        except (OSError, HidppError) as error:
             for opened in (device, hidpp):
                 if opened:
                     opened.close()
@@ -376,11 +374,23 @@ def restore():
         mouse = Hidpp()
         try:
             mouse.control_lighting(False)
-            mouse.set_slot(FALLBACK_SLOT)
+            Onboard(mouse).release()
         finally:
             mouse.close()
     except (OSError, HidppError) as error:
         log("Could not restore the onboard profile:", error)
+
+
+def undo():
+    """Undo the change to the mouse's onboard memory. Used when uninstalling."""
+    try:
+        mouse = Hidpp()
+        try:
+            print(f"Slot {Onboard(mouse).undo()} of the mouse is back to how it was.")
+        finally:
+            mouse.close()
+    except (OSError, HidppError) as error:
+        raise SystemExit(f"Could not undo the onboard change: {error}")
 
 
 def main():

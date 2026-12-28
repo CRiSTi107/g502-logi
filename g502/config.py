@@ -64,19 +64,9 @@ def new_profile(name, apps=()):
 
 
 def default_config():
-    # Taken from what was stored on this mouse: slot 2 (in use) and slot 3 (an older setup).
-    current = new_profile("Default")
-    current["dpi"] = {"stages": [200, 800, 1600], "default": 2, "shift": 200}
-    older = new_profile("Copy / paste (from slot 3)")
-    older["dpi"] = {"stages": [2400], "default": 0, "shift": 800}
-    for light in older["lighting"].values():
-        light["period"] = 3000
-    older["buttons"].update(
-        sniper={"type": "gshift"},
-        dpi_down={"type": "keys", "keys": ["KEY_LEFTCTRL", "KEY_C"]},
-        dpi_up={"type": "keys", "keys": ["KEY_LEFTCTRL", "KEY_V"]})
+    profile = new_profile("Default")
     return {"version": 1, "report_rate": 1000, "show_osd": True,
-            "default_profile": current["id"], "profiles": [current, older], "macros": []}
+            "default_profile": profile["id"], "profiles": [profile], "macros": []}
 
 
 def _int(value, low, high, fallback):

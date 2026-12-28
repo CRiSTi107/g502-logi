@@ -40,6 +40,8 @@ class Timers:
 class Base(unittest.TestCase):
     def setUp(self):
         self.c = cfg.default_config()
+        self.c["profiles"][0]["dpi"] = {"stages": [200, 800, 1600], "default": 2, "shift": 200}
+        self.c["profiles"].append(cfg.new_profile("Second"))
         self.p = self.c["profiles"][0]
         self.commands, self.notes = [], []
         self.out, self.mouse, self.t = Out(), Mouse(), Timers()

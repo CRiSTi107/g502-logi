@@ -23,6 +23,10 @@ class HidppError(Exception):
     pass
 
 
+class NoAnswer(HidppError):
+    pass
+
+
 def find_hidraw():
     """Return the hidraw node that speaks HID++ (the one with long reports)."""
     want = f"{VENDOR:08X}:{PRODUCT:08X}"
@@ -38,6 +42,20 @@ def find_hidraw():
         if bytes([0x85, LONG_REPORT]) in descriptor:
             return "/dev/" + os.path.basename(path)
     return None
+
+
+def crc_ccitt(data):
+    """Checksum the mouse expects in the last two bytes of every memory sector."""
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte << 8
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x1021 if crc & 0x8000 else crc << 1) & 0xFFFF
+    return crc
+
+
+def sector_is_valid(data):
+    return crc_ccitt(data[:-2]) == int.from_bytes(data[-2:], "big")
 
 
 class Hidpp:
@@ -58,7 +76,14 @@ class Hidpp:
             os.read(self.fd, 64)
         address = (function << 4) | SOFTWARE_ID
         message = bytes([LONG_REPORT, DEVICE_INDEX, index, address]) + bytes(params)
-        os.write(self.fd, message.ljust(LONG_LEN, b"\0"))
+        for attempt in range(5):
+            try:
+                os.write(self.fd, message.ljust(LONG_LEN, b"\0"))
+                break
+            except BrokenPipeError:         # USB refused it, so nothing arrived: safe to send again
+                time.sleep(0.02 * (attempt + 1))
+        else:
+            raise NoAnswer("mouse is busy")
         deadline = time.monotonic() + timeout
         while (left := deadline - time.monotonic()) > 0:
             if not select.select([self.fd], [], [], left)[0]:
@@ -70,18 +95,29 @@ class Hidpp:
                 return reply[4:]
             if reply[2] in (0xFF, 0x8F) and reply[3] == index and reply[4] == address:
                 raise HidppError(f"mouse refused request {index:#x}/{function}: error {reply[5]}")
-        raise HidppError("mouse did not answer")
+        raise NoAnswer("mouse did not answer")
 
     def feature(self, feature_id):
         if feature_id not in self._features:
-            reply = self._request(0x00, 0, feature_id.to_bytes(2, "big"))
+            reply = self._retrying(0x00, 0, feature_id.to_bytes(2, "big"))
             if reply[0] == 0:
                 raise HidppError(f"feature {feature_id:#06x} not supported")
             self._features[feature_id] = reply[0]
         return self._features[feature_id]
 
-    def call(self, feature_id, function, params=b""):
-        return self._request(self.feature(feature_id), function, params)
+    def _retrying(self, index, function, params):
+        # A request can get lost when another program talks to the mouse at the same moment.
+        for _ in range(3):
+            try:
+                return self._request(index, function, params, timeout=0.4)
+            except NoAnswer:
+                continue
+        return self._request(index, function, params)
+
+    def call(self, feature_id, function, params=b"", retry=True):
+        """Call a feature. Use retry=False when repeating the call could do harm."""
+        send = self._retrying if retry else self._request
+        return send(self.feature(feature_id), function, params)
 
     # --- DPI -------------------------------------------------------------
     def get_dpi(self):
@@ -99,6 +135,33 @@ class Hidpp:
 
     def set_slot(self, slot):
         self.call(F_ONBOARD_PROFILES, 3, int(slot).to_bytes(2, "big"))
+
+    # --- Onboard memory ---------------------------------------------------------
+    def memory_info(self):
+        """(number of profile slots, number of buttons, sector size)"""
+        info = self.call(F_ONBOARD_PROFILES, 0)
+        return info[3], info[5], int.from_bytes(info[7:9], "big")
+
+    def read_sector(self, sector):
+        size = self.memory_info()[2]
+        data = b""
+        for offset in range(0, size, 16):
+            data += self.call(F_ONBOARD_PROFILES, 5, sector.to_bytes(2, "big") + offset.to_bytes(2, "big"))[:16]
+        return data
+
+    def write_sector(self, sector, data):
+        """Write one sector to flash with a fresh checksum, then read it back to be sure."""
+        size = self.memory_info()[2]
+        if len(data) != size:
+            raise HidppError(f"sector must be {size} bytes, got {len(data)}")
+        data = bytes(data[:-2])
+        data += crc_ccitt(data).to_bytes(2, "big")
+        self.call(F_ONBOARD_PROFILES, 6, b"".join(n.to_bytes(2, "big") for n in (sector, 0, size)), retry=False)
+        for offset in range(0, size, 16):
+            self.call(F_ONBOARD_PROFILES, 7, data[offset:offset + 16], retry=False)
+        self.call(F_ONBOARD_PROFILES, 8, retry=False)
+        if self.read_sector(sector) != data:
+            raise HidppError(f"sector {sector} did not verify after writing")
 
     # --- Lighting (temporary, never stored on the mouse) ----------------------
     def control_lighting(self, enabled):
