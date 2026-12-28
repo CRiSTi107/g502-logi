@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=G502 Manager
+Comment=Customize the buttons, macros, DPI and lighting of the Logitech G502
+Exec=env PYTHONPATH=@APPDIR@ /usr/bin/python3 -m g502 gui
+Icon=input-mouse
+Categories=Settings;HardwareSettings;
+Keywords=mouse;logitech;macro;dpi;rgb;

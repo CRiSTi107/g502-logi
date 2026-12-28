@@ -1,0 +1,5 @@
+# G502 Manager: let the logged-in desktop user talk to the G502 and create a virtual keyboard/mouse.
+# Must sort before 73-seat-late.rules, which is what applies the "uaccess" tag.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c332", TAG+="uaccess"
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c332", TAG+="uaccess"
+SUBSYSTEM=="misc", KERNEL=="uinput", TAG+="uaccess", OPTIONS+="static_node=uinput"
