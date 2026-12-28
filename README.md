@@ -1,11 +1,22 @@
-# G502 Manager
+# G502 Manager: a Logitech G HUB alternative for the G502 on Linux
 
-A G HUB-style app for the wired Logitech G502 Proteus Spectrum (`046d:c332`) on KDE Plasma / Wayland:
-per-program profiles, a G-Shift layer, macros, DPI levels and lighting.
+Customize a wired **Logitech G502 Proteus Spectrum** gaming mouse (`046d:c332`) on **Linux with KDE Plasma 6
+and Wayland**. Remap buttons, record macros, set DPI and RGB lighting, and switch profiles automatically
+for each game or program.
 
-![Buttons tab](docs/buttons.png)
+![G502 Manager window on Linux: Logitech G502 button remapping with a profile for a game](docs/buttons.png)
 
-More: [DPI](docs/dpi.png) · [Lighting](docs/lighting.png) · [Macros](docs/macros.png)
+## Features
+
+- **Per-program profiles:** buttons, DPI and lighting change when you focus a game or program
+- **Button remapping:** keys, shortcuts, mouse buttons, scrolling, typed text, or launching a program
+- **G-Shift:** hold one button to give the others a second action
+- **Macros:** record or build them; play once, repeat while held, or toggle on and off
+- **DPI:** up to 8 levels per profile, plus a DPI shift (sniper) button
+- **RGB lighting:** solid, breathing or colour cycle, separately for the logo and the DPI lights
+- **No added delay** to movement and left/right click, which never pass through the software
+
+Screenshots: [macro editor](docs/macros.png) · [DPI levels](docs/dpi.png) · [RGB lighting](docs/lighting.png)
 
 ## Requirements
 
@@ -43,6 +54,26 @@ one you aren't using. Before the first write it saves all slots to `~/.config/g5
 - Left and right click can't be remapped, to keep them free of software delay.
 - The device rule lets any program running as the logged-in user create virtual input devices.
 - Don't edit the app's onboard slot in Piper while using this.
+
+## Questions
+
+**Does Logitech G HUB run on Linux?**
+Logitech doesn't offer a Linux version. This app covers the main G HUB features for one mouse, the G502
+Proteus Spectrum.
+
+**How is this different from Piper?**
+[Piper](https://github.com/libratbag/piper) supports many mice and saves settings on the mouse itself, so they
+work without any software running. G502 Manager supports one mouse and runs in the background, which allows
+per-program profiles, launching programs, typing text and macros that toggle.
+
+**Does it work with the G502 HERO, LIGHTSPEED, G502 X or Proteus Core?**
+Not at the moment. Run `lsusb`: only `046d:c332` is supported.
+
+**Does it work on GNOME, or on X11?**
+It is only tested on KDE Plasma with Wayland. Automatic profile switching needs KDE's window manager, KWin.
+
+**Do my settings work on another computer?**
+No. Profiles live in `~/.config/g502-manager/config.json` and need the app running.
 
 ## Troubleshooting
 
