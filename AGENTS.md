@@ -26,6 +26,7 @@ Only one service instance can run. `system/setup-root.sh` needs sudo, so ask the
 | `g502/text.py` | Character to key codes, via libxkbcommon |
 | `g502/kwin_tracker.js` | KWin script reporting the focused window |
 | `g502/gui.py`, `g502/widgets.py` | PyQt6 window |
+| `docs/` | Website, published by GitHub Pages from `main`; one static page without dependencies |
 
 Flow: button -> F13-F21 from the mouse's keyboard interface -> `daemon` -> `engine` -> virtual devices.
 The window saves the config file, then calls `Reload` on the service.

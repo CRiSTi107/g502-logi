@@ -16,6 +16,8 @@ for each game or program.
 - **RGB lighting:** solid, breathing or colour cycle, separately for the logo and the DPI lights
 - **No added delay** to movement and left/right click, which never pass through the software
 
+Website: https://cristi107.github.io/g502-logi/
+
 Screenshots: [macro editor](docs/macros.png) · [DPI levels](docs/dpi.png) · [RGB lighting](docs/lighting.png)
 
 ## Requirements

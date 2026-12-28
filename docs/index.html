@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G502 Manager: Logitech G HUB alternative for the G502 on Linux</title>
+<meta name="description" content="Free, open source app to customize the Logitech G502 Proteus Spectrum on Linux: button remapping, macros, G-Shift, DPI, RGB lighting and per-app profiles on KDE Plasma and Wayland.">
+<link rel="canonical" href="https://cristi107.github.io/g502-logi/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="G502 Manager">
+<meta property="og:title" content="Customize your Logitech G502 on Linux">
+<meta property="og:description" content="Button remapping, macros, G-Shift, DPI, RGB lighting and per-app profiles. Free and open source.">
+<meta property="og:url" content="https://cristi107.github.io/g502-logi/">
+<meta property="og:image" content="https://cristi107.github.io/g502-logi/buttons.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="760">
+<meta property="og:image:alt" content="The G502 Manager window, showing the mouse and the action of each button">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "G502 Manager",
+  "description": "Customize the Logitech G502 Proteus Spectrum on Linux: button remapping, macros, G-Shift, DPI, RGB lighting and per-app profiles.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Linux (KDE Plasma 6, Wayland)",
+  "softwareVersion": "1.0.0",
+  "url": "https://cristi107.github.io/g502-logi/",
+  "downloadUrl": "https://github.com/CRiSTi107/g502-logi/releases/latest",
+  "screenshot": "https://cristi107.github.io/g502-logi/buttons.png",
+  "license": "https://github.com/CRiSTi107/g502-logi/blob/main/LICENSE",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<style>
+:root {
+  --page: #eceff1; --panel: #fbfcfc; --ink: #1d2429; --soft: #55626b; --line: #c3ccd2;
+  --accent: #1f6fa8; --on-accent: #fff; --tint: #d9e8f3; --code: #1d2429; --on-code: #e8eef2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #15191c; --panel: #1f2529; --ink: #e9eef1; --soft: #a3b0b9; --line: #3a444b;
+    --accent: #6bb5e8; --on-accent: #0d1a24; --tint: #21394a; --code: #0d1012; --on-code: #e8eef2;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.6 "Noto Sans", system-ui, sans-serif; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 16px; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: center; padding: 1rem 0; }
+nav strong { margin-right: auto; }
+nav a { text-decoration: none; padding: .35rem 0; }
+nav a:hover { text-decoration: underline; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.2rem); letter-spacing: -.025em; margin: 0 0 1rem; max-width: 17ch; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.015em; margin: 0 0 .75rem; }
+h3 { font-size: 1.1rem; margin: 0 0 .25rem; }
+p { margin: 0 0 1rem; max-width: 65ch; }
+header { padding: 2.5rem 0 3.5rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3rem; align-items: center; }
+header p { font-size: 1.2rem; color: var(--soft); max-width: 52ch; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 1rem; }
+.button { display: inline-block; padding: .7rem 1.3rem; border-radius: 6px; border: 1.5px solid var(--accent); text-decoration: none; font-weight: 600; }
+.button.main { background: var(--accent); color: var(--on-accent); }
+header .needs { font-size: .95rem; margin: 0; }
+section { padding: 3rem 0; }
+.demo { background: var(--panel); border-block: 1px solid var(--line); }
+.demo .wrap { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 2rem 4rem; align-items: center; }
+.demo svg { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+.body, .seam { fill: var(--page); stroke: var(--soft); stroke-width: 1.6; }
+.seam { fill: none; }
+.zone { fill: var(--panel); stroke: var(--soft); stroke-width: 1.5; cursor: pointer; transition: fill .15s; }
+.zone:hover { fill: var(--tint); }
+.zone.on, .shifted .zone[data-b="g6"] { fill: var(--accent); }
+.demo text { font: 600 13px "Noto Sans", system-ui, sans-serif; fill: var(--ink); text-anchor: middle; pointer-events: none; }
+.demo text.on, .shifted text[data-b="g6"] { fill: var(--on-accent); }
+table { border-collapse: collapse; width: 100%; font-size: .98rem; }
+th, td { text-align: left; padding: .3rem .6rem; border-bottom: 1px solid var(--line); }
+thead th { color: var(--soft); font-weight: 600; font-size: .9rem; }
+tbody th { font-weight: 400; padding-left: 0; }
+tr.on { background: var(--tint); }
+tbody button { all: unset; box-sizing: border-box; cursor: pointer; padding: .3rem .6rem; width: 100%; }
+tbody button:focus-visible { outline: 3px solid var(--accent); }
+.normal { font-weight: 600; }
+.shift { color: var(--soft); }
+.shifted .normal { font-weight: 400; color: var(--soft); }
+.shifted .shift { font-weight: 600; color: var(--ink); }
+.toggle { font: inherit; font-weight: 600; margin-top: 1rem; padding: .55rem 1.1rem; border-radius: 6px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.75rem 3rem; margin: 1.5rem 0 0; }
+.features p { margin: 0; color: var(--soft); }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 2rem; margin-top: 2.5rem; }
+figure { margin: 0; }
+header img, figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; }
+figcaption { color: var(--soft); font-size: .95rem; margin-top: .5rem; }
+pre { background: var(--code); color: var(--on-code); padding: 1rem 1.2rem; border-radius: 6px; overflow-x: auto; font: .95rem/1.7 "Hack", "Noto Sans Mono", ui-monospace, monospace; margin: 0 0 1rem; }
+code { font-family: "Hack", "Noto Sans Mono", ui-monospace, monospace; font-size: .92em; }
+ol { padding-left: 1.3rem; max-width: 65ch; }
+ol > li { margin-bottom: 1rem; }
+li pre { margin-top: .5rem; }
+details { border-bottom: 1px solid var(--line); max-width: 48rem; }
+summary { cursor: pointer; font-weight: 600; padding: .85rem 0; }
+details p { color: var(--soft); }
+footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; color: var(--soft); font-size: .95rem; }
+@media (max-width: 44rem) {
+  nav strong { flex-basis: 100%; }
+  header { padding: 1rem 0 2rem; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  section { padding: 2.25rem 0; }
+  .demo .wrap { grid-template-columns: minmax(0, 1fr); }
+  .demo svg { max-width: 200px; }
+  th, td { padding-inline: .35rem; }
+  tbody button { padding-inline: 0; }
+  thead th:first-child { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .zone { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <strong>G502 Manager</strong>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#questions">Questions</a>
+    <a href="https://github.com/CRiSTi107/g502-logi">GitHub</a>
+  </nav>
+  <header>
+    <div>
+    <h1>Customize your Logitech G502 on Linux</h1>
+    <p>Remap buttons, record macros, set DPI and RGB lighting, and give every game its own profile. A free, open source alternative to Logitech G HUB.</p>
+    <div class="actions">
+      <a class="button main" href="#install">Install it</a>
+      <a class="button" href="https://github.com/CRiSTi107/g502-logi">View the code</a>
+    </div>
+    <p class="needs">For the wired G502 Proteus Spectrum (<code>046d:c332</code>) on KDE Plasma 6 with Wayland.</p>
+    </div>
+    <img src="buttons.png" width="1080" height="760" alt="The G502 Manager window: a drawing of the G502 beside a list of buttons and their actions">
+  </header>
+</div>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <svg viewBox="0 0 280 460" role="img" aria-label="Top view of a G502 with its nine remappable buttons">
+      <path class="body" d="M90 34C130 8 200 8 240 34C262 110 264 180 268 260C278 380 230 446 168 446C100 446 66 390 66 310C24 300 4 262 8 214C8 170 40 160 48 150C52 100 58 60 90 34Z"/>
+      <path class="seam" d="M165 15V56M165 128V156M80 190C110 205 220 205 262 190"/>
+      <rect class="zone" data-b="wheel" x="153" y="62" width="24" height="62" rx="10"/>
+      <path class="zone" data-b="tl" d="M147 78V108L130 93Z"/>
+      <path class="zone" data-b="tr" d="M183 78V108L200 93Z"/>
+      <rect class="zone" data-b="g9" x="150" y="160" width="30" height="22" rx="6"/>
+      <path class="zone" data-b="g8" d="M62 50L80 44L76 88L57 92Z"/>
+      <path class="zone" data-b="g7" d="M56 97L75 93L71 138L51 142Z"/>
+      <path class="zone" data-b="g5" d="M50 168L72 162L68 212L46 214Z"/>
+      <path class="zone" data-b="g4" d="M46 219L68 217L69 268L48 268Z"/>
+      <path class="zone" data-b="g6" d="M14 178L40 172L37 222L12 222Z"/>
+      <text data-b="g9" x="165" y="176">9</text><text data-b="g8" x="69" y="73">8</text>
+      <text data-b="g7" x="63" y="122">7</text><text data-b="g5" x="59" y="193">5</text>
+      <text data-b="g4" x="58" y="248">4</text><text data-b="g6" x="26" y="203">6</text>
+    </svg>
+    <div>
+      <h2>Nine buttons, two actions each</h2>
+      <p>Hold a G-Shift button and all the others get a second job. Here is an example setup; every action is yours to change.</p>
+      <table>
+        <thead><tr><th scope="col">Button</th><th scope="col">Normal</th><th scope="col">With G-Shift</th></tr></thead>
+        <tbody>
+          <tr data-b="g8"><th scope="row"><button type="button">G8</button></th><td class="normal">DPI up</td><td class="shift">Volume up</td></tr>
+          <tr data-b="g7"><th scope="row"><button type="button">G7</button></th><td class="normal">DPI down</td><td class="shift">Volume down</td></tr>
+          <tr data-b="g5"><th scope="row"><button type="button">G5</button></th><td class="normal">Forward</td><td class="shift">Ctrl+Shift+Z</td></tr>
+          <tr data-b="g4"><th scope="row"><button type="button">G4</button></th><td class="normal">Back</td><td class="shift">Ctrl+Z</td></tr>
+          <tr data-b="g6"><th scope="row"><button type="button">G6</button></th><td class="normal">G-Shift</td><td class="shift">(held)</td></tr>
+          <tr data-b="g9"><th scope="row"><button type="button">G9</button></th><td class="normal">Open a terminal</td><td class="shift">Next profile</td></tr>
+          <tr data-b="wheel"><th scope="row"><button type="button">Wheel click</button></th><td class="normal">Middle click</td><td class="shift">Mute</td></tr>
+          <tr data-b="tl"><th scope="row"><button type="button">Tilt left</button></th><td class="normal">Scroll left</td><td class="shift">Previous track</td></tr>
+          <tr data-b="tr"><th scope="row"><button type="button">Tilt right</button></th><td class="normal">Scroll right</td><td class="shift">Next track</td></tr>
+        </tbody>
+      </table>
+      <button class="toggle" type="button" aria-pressed="false" hidden>Hold G-Shift</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section id="features">
+    <h2>What you can set up</h2>
+    <div class="features">
+      <div><h3>Profiles that follow you</h3><p>Focus a game or program and its buttons, DPI and lighting switch on by themselves.</p></div>
+      <div><h3>Macros</h3><p>Record key presses and clicks with their timing. Play them once, repeat while held, or toggle on and off.</p></div>
+      <div><h3>More than keys</h3><p>A button can send a shortcut, scroll, type a piece of text or launch a program.</p></div>
+      <div><h3>DPI levels</h3><p>Up to 8 levels per profile, plus a DPI shift that lasts for as long as you hold it.</p></div>
+      <div><h3>RGB lighting</h3><p>Solid, breathing or colour cycle, set separately for the logo and the DPI lights.</p></div>
+      <div><h3>No delay where it counts</h3><p>Movement and left and right click go straight to your desktop, never through the app.</p></div>
+    </div>
+    <div class="shots">
+      <figure><img src="macros.png" width="1080" height="760" alt="Macros tab: a macro with key presses, a pause and a click, set to repeat while held"><figcaption>Record a macro or build it step by step.</figcaption></figure>
+      <figure><img src="lighting.png" width="1080" height="760" alt="Lighting tab: effect, speed and brightness for the DPI lights and the logo"><figcaption>Light the logo and the DPI lights separately.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install on Debian or a similar system</h2>
+    <ol>
+      <li>Check that you have the right mouse. This should print a line:<pre><code>lsusb -d 046d:c332</code></pre></li>
+      <li>Download the app:<pre><code>git clone https://github.com/CRiSTi107/g502-logi
+cd g502-logi</code></pre></li>
+      <li>Allow access to the mouse. This is the only step that needs admin rights, and <a href="https://github.com/CRiSTi107/g502-logi/blob/main/system/setup-root.sh">the script is short</a> if you want to read it first:<pre><code>sudo sh system/setup-root.sh</code></pre></li>
+      <li>Install it for your user, then open <strong>G502 Manager</strong> from the application menu:<pre><code>sh install.sh</code></pre></li>
+    </ol>
+    <p>The app uses one of the mouse's three onboard slots. It backs up the mouse's memory first, and <code>sh uninstall.sh</code> puts the slot back.</p>
+  </section>
+
+  <section id="questions">
+    <h2>Questions</h2>
+    <details><summary>Does Logitech G HUB run on Linux?</summary><p>Logitech doesn't offer a Linux version. G502 Manager covers the main G HUB features for one mouse, the G502 Proteus Spectrum.</p></details>
+    <details><summary>Does it work with the G502 HERO, LIGHTSPEED, G502 X or Proteus Core?</summary><p>Not at the moment. Only the USB ID <code>046d:c332</code> is supported.</p></details>
+    <details><summary>How is it different from Piper?</summary><p><a href="https://github.com/libratbag/piper">Piper</a> supports many mice and saves settings on the mouse, so they work without any software running. G502 Manager supports one mouse and runs in the background, which allows per-program profiles, launching programs, typing text and macros that toggle.</p></details>
+    <details><summary>Does it work on GNOME or X11?</summary><p>It is only tested on KDE Plasma with Wayland. Automatic profile switching needs KDE's window manager, KWin.</p></details>
+    <details><summary>Is it safe for my mouse and computer?</summary><p>It saves the mouse's memory before changing it, and changes one slot. It has been tested on one mouse so far. The device rule it installs lets programs you run create virtual keyboards and mice, which is how the app sends its key presses.</p></details>
+    <details><summary>Something doesn't work. Where do I report it?</summary><p><a href="https://github.com/CRiSTi107/g502-logi/issues">Open an issue on GitHub</a> with your distribution, your Plasma version and the output of <code>journalctl --user -u g502-manager -e</code>. That log can include paths with your user name, so check it before posting.</p></details>
+  </section>
+</main>
+
+<footer><div class="wrap">Open source under the <a href="https://github.com/CRiSTi107/g502-logi/blob/main/LICENSE">MIT license</a>. An unofficial project, not affiliated with or endorsed by Logitech.</div></footer>
+
+<script>
+const demo = document.getElementById("demo");
+const toggle = demo.querySelector(".toggle");
+function pick(id) {
+  demo.querySelectorAll("[data-b]").forEach(el => el.classList.toggle("on", el.dataset.b === id));
+}
+function shift() {
+  toggle.setAttribute("aria-pressed", demo.classList.toggle("shifted"));
+}
+demo.querySelectorAll("[data-b]").forEach(el => {
+  el.addEventListener("mouseenter", () => pick(el.dataset.b));
+  el.addEventListener("focusin", () => pick(el.dataset.b));
+  el.addEventListener("click", () => el.dataset.b === "g6" ? shift() : pick(el.dataset.b));
+});
+toggle.addEventListener("click", shift);
+toggle.hidden = false;
+</script>
+</body>
+</html>

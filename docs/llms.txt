@@ -1,0 +1,9 @@
+# G502 Manager
+
+> Free, open source (MIT) app to customize the wired Logitech G502 Proteus Spectrum (USB ID 046d:c332) on Linux with KDE Plasma 6 and Wayland: button remapping, macros, G-Shift, DPI, RGB lighting and per-program profiles.
+
+Other G502 models (HERO, LIGHTSPEED, X, Proteus Core) are not supported. Not tested on GNOME or X11. Unofficial; not affiliated with Logitech.
+
+- [README: features, installation, limits](https://raw.githubusercontent.com/CRiSTi107/g502-logi/main/README.md)
+- [AGENTS.md: guide for coding agents](https://raw.githubusercontent.com/CRiSTi107/g502-logi/main/AGENTS.md)
+- [Releases](https://github.com/CRiSTi107/g502-logi/releases)
